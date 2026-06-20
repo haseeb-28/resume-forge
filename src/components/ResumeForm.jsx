@@ -2,23 +2,23 @@ import { emptyExperience, emptyEducation, emptyCertification, emptyProject } fro
 
 function Field({ label, children, hint }) {
   return (
-    <label className="block mb-3">
-      <span className="block text-[12px] font-semibold tracking-wide text-ink-soft uppercase mb-1.5">{label}</span>
+    <label className="block mb-3.5">
+      <span className="block text-[11.5px] font-semibold tracking-wide text-ink-soft uppercase mb-1.5">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-brown mt-1">{hint}</span>}
+      {hint && <span className="block text-[11.5px] text-brown mt-1 leading-snug">{hint}</span>}
     </label>
   );
 }
 
 const inputClass =
-  "w-full bg-white border border-paper-line rounded-sm px-3 py-2 text-[14.5px] text-ink placeholder:text-ink-soft/50 focus:border-pass focus:outline-none transition-colors";
+  "w-full bg-white border border-paper-line rounded-lg px-3.5 py-2.5 text-[14.5px] text-ink placeholder:text-ink-soft/45 focus:border-pass focus:ring-2 focus:ring-pass/15 focus:outline-none transition-all";
 
 function Section({ title, step, children, action }) {
   return (
-    <section className="mb-8">
-      <div className="flex items-baseline justify-between mb-3 pb-2 border-b border-paper-line">
-        <h2 className="font-display text-[19px] text-ink flex items-baseline gap-2">
-          <span className="font-mono text-[12px] text-brown">{step}</span>
+    <section className="mb-9">
+      <div className="flex items-baseline justify-between mb-4 pb-2.5 border-b border-paper-line">
+        <h2 className="font-display text-[18px] sm:text-[19px] text-ink flex items-baseline gap-2.5">
+          <span className="font-mono text-[11px] text-white bg-brown/80 rounded-full px-2 py-0.5">{step}</span>
           {title}
         </h2>
         {action}
@@ -120,7 +120,7 @@ export default function ResumeForm({ resume, setResume }) {
             <input className={inputClass} value={resume.contact.fullName} onChange={(e) => updateContact("fullName", e.target.value)} placeholder="Jordan Avery" />
           </Field>
           <Field label="Target job title">
-            <input className={inputClass} value={resume.contact.title} onChange={(e) => updateContact("title", e.target.value)} placeholder="Product Designer" />
+            <input className={inputClass} value={resume.contact.title} onChange={(e) => updateContact("title", e.target.value)} placeholder="e.g. Registered Nurse, Electrician, Retail Manager" />
           </Field>
           <Field label="Email">
             <input className={inputClass} value={resume.contact.email} onChange={(e) => updateContact("email", e.target.value)} placeholder="you@email.com" />
@@ -144,14 +144,26 @@ export default function ResumeForm({ resume, setResume }) {
             rows={4}
             value={resume.summary}
             onChange={(e) => setResume((r) => ({ ...r, summary: e.target.value }))}
-            placeholder="Product designer with 5 years building B2B SaaS interfaces, focused on reducing onboarding friction through research-driven design."
+            placeholder="Dedicated and reliable professional with 5 years of experience in customer-facing roles, known for solving problems quickly and building trust with clients."
+          />
+        </Field>
+      </Section>
+
+      <Section title="Skills" step="03">
+        <Field label="Comma-separated" hint="Aim for 8–15 skills relevant to the role — mix tools, certifications, and strengths.">
+          <textarea
+            className={inputClass}
+            rows={3}
+            value={resume.skills}
+            onChange={(e) => setResume((r) => ({ ...r, skills: e.target.value }))}
+            placeholder="e.g. Customer Service, Inventory Management, Microsoft Excel, Team Leadership, First Aid Certified, Bilingual (English/Spanish), Time Management"
           />
         </Field>
       </Section>
 
       <Section
         title="Experience"
-        step="03"
+        step="04"
         action={
           <button onClick={addExperience} className="text-[12px] font-semibold text-pass hover:underline">
             + Add role
@@ -159,7 +171,7 @@ export default function ResumeForm({ resume, setResume }) {
         }
       >
         {resume.experience.map((exp, idx) => (
-          <div key={exp.id} className="mb-5 p-4 bg-white/60 border border-paper-line rounded-sm">
+          <div key={exp.id} className="mb-5 p-4 sm:p-5 bg-paper/70 border border-paper-line rounded-xl hover:border-brown/40 transition-colors">
             <div className="flex justify-between items-start mb-2">
               <span className="text-[11px] font-mono text-brown">Role {idx + 1}</span>
               {resume.experience.length > 1 && (
@@ -170,10 +182,10 @@ export default function ResumeForm({ resume, setResume }) {
             </div>
             <div className="grid grid-cols-2 gap-x-4">
               <Field label="Job title">
-                <input className={inputClass} value={exp.role} onChange={(e) => updateExperience(exp.id, "role", e.target.value)} placeholder="Senior Product Designer" />
+                <input className={inputClass} value={exp.role} onChange={(e) => updateExperience(exp.id, "role", e.target.value)} placeholder="e.g. Store Supervisor, Teacher, Warehouse Associate" />
               </Field>
               <Field label="Company">
-                <input className={inputClass} value={exp.company} onChange={(e) => updateExperience(exp.id, "company", e.target.value)} placeholder="Acme Inc." />
+                <input className={inputClass} value={exp.company} onChange={(e) => updateExperience(exp.id, "company", e.target.value)} placeholder="Company or organization name" />
               </Field>
               <Field label="Start date">
                 <input className={inputClass} value={exp.start} onChange={(e) => updateExperience(exp.id, "start", e.target.value)} placeholder="Jan 2022" />
@@ -200,7 +212,7 @@ export default function ResumeForm({ resume, setResume }) {
                   className={inputClass}
                   value={b}
                   onChange={(e) => updateBullet(exp.id, i, e.target.value)}
-                  placeholder="Led redesign of onboarding flow, increasing activation rate by 18%"
+                  placeholder="Trained 4 new team members, reducing onboarding time by two weeks"
                 />
                 {exp.bullets.length > 1 && (
                   <button onClick={() => removeBullet(exp.id, i)} className="text-fail text-[13px] px-2">
@@ -216,18 +228,6 @@ export default function ResumeForm({ resume, setResume }) {
         ))}
       </Section>
 
-      <Section title="Skills" step="04">
-        <Field label="Comma-separated" hint="Aim for 8–15 skills, mixing tools, methods, and soft skills relevant to the role.">
-          <textarea
-            className={inputClass}
-            rows={3}
-            value={resume.skills}
-            onChange={(e) => setResume((r) => ({ ...r, skills: e.target.value }))}
-            placeholder="Figma, User Research, Design Systems, A/B Testing, HTML/CSS, Stakeholder Management"
-          />
-        </Field>
-      </Section>
-
       <Section
         title="Education"
         step="05"
@@ -238,7 +238,7 @@ export default function ResumeForm({ resume, setResume }) {
         }
       >
         {resume.education.map((ed, idx) => (
-          <div key={ed.id} className="mb-4 p-4 bg-white/60 border border-paper-line rounded-sm">
+          <div key={ed.id} className="mb-4 p-4 sm:p-5 bg-paper/70 border border-paper-line rounded-xl hover:border-brown/40 transition-colors">
             <div className="flex justify-between items-start mb-2">
               <span className="text-[11px] font-mono text-brown">School {idx + 1}</span>
               {resume.education.length > 1 && (
@@ -249,10 +249,10 @@ export default function ResumeForm({ resume, setResume }) {
             </div>
             <div className="grid grid-cols-2 gap-x-4">
               <Field label="Degree">
-                <input className={inputClass} value={ed.degree} onChange={(e) => updateEducation(ed.id, "degree", e.target.value)} placeholder="B.S. Computer Science" />
+                <input className={inputClass} value={ed.degree} onChange={(e) => updateEducation(ed.id, "degree", e.target.value)} placeholder="e.g. High School Diploma, B.A. Business, Trade Certificate" />
               </Field>
               <Field label="School">
-                <input className={inputClass} value={ed.school} onChange={(e) => updateEducation(ed.id, "school", e.target.value)} placeholder="University of Texas" />
+                <input className={inputClass} value={ed.school} onChange={(e) => updateEducation(ed.id, "school", e.target.value)} placeholder="School, college, or training institute" />
               </Field>
               <Field label="Start">
                 <input className={inputClass} value={ed.start} onChange={(e) => updateEducation(ed.id, "start", e.target.value)} placeholder="2018" />
@@ -262,7 +262,7 @@ export default function ResumeForm({ resume, setResume }) {
               </Field>
             </div>
             <Field label="Detail (optional)">
-              <input className={inputClass} value={ed.detail} onChange={(e) => updateEducation(ed.id, "detail", e.target.value)} placeholder="GPA 3.8, Dean's list" />
+              <input className={inputClass} value={ed.detail} onChange={(e) => updateEducation(ed.id, "detail", e.target.value)} placeholder="Honors, relevant coursework, or activities (optional)" />
             </Field>
           </div>
         ))}
@@ -281,12 +281,12 @@ export default function ResumeForm({ resume, setResume }) {
           <p className="text-[13px] text-ink-soft mb-2">Optional — add any relevant certifications.</p>
         )}
         {resume.certifications.map((c) => (
-          <div key={c.id} className="mb-3 p-3 bg-white/60 border border-paper-line rounded-sm grid grid-cols-3 gap-2 items-end">
+          <div key={c.id} className="mb-3 p-3.5 bg-paper/70 border border-paper-line rounded-xl grid grid-cols-3 gap-2 items-end hover:border-brown/40 transition-colors">
             <Field label="Name">
-              <input className={inputClass} value={c.name} onChange={(e) => updateCert(c.id, "name", e.target.value)} placeholder="AWS Certified Developer" />
+              <input className={inputClass} value={c.name} onChange={(e) => updateCert(c.id, "name", e.target.value)} placeholder="e.g. CPR Certified, Forklift License, PMP" />
             </Field>
             <Field label="Issuer">
-              <input className={inputClass} value={c.issuer} onChange={(e) => updateCert(c.id, "issuer", e.target.value)} placeholder="Amazon" />
+              <input className={inputClass} value={c.issuer} onChange={(e) => updateCert(c.id, "issuer", e.target.value)} placeholder="Issuing organization" />
             </Field>
             <div className="flex gap-2">
               <input className={inputClass} value={c.year} onChange={(e) => updateCert(c.id, "year", e.target.value)} placeholder="2023" />
@@ -297,7 +297,7 @@ export default function ResumeForm({ resume, setResume }) {
       </Section>
 
       <Section
-        title="Projects"
+        title="Projects & Achievements"
         step="07"
         action={
           <button onClick={addProject} className="text-[12px] font-semibold text-pass hover:underline">
@@ -306,23 +306,23 @@ export default function ResumeForm({ resume, setResume }) {
         }
       >
         {resume.projects.length === 0 && (
-          <p className="text-[13px] text-ink-soft mb-2">Optional — useful for portfolios, side projects, or open source work.</p>
+          <p className="text-[13px] text-ink-soft mb-2">Optional — for any project, initiative, award, or volunteer effort worth highlighting, in any field.</p>
         )}
         {resume.projects.map((p) => (
-          <div key={p.id} className="mb-3 p-3 bg-white/60 border border-paper-line rounded-sm">
+          <div key={p.id} className="mb-3 p-3.5 bg-paper/70 border border-paper-line rounded-xl hover:border-brown/40 transition-colors">
             <div className="flex justify-end mb-1">
               <button onClick={() => removeProject(p.id)} className="text-[11px] text-fail hover:underline">Remove</button>
             </div>
             <div className="grid grid-cols-2 gap-x-4">
-              <Field label="Project name">
-                <input className={inputClass} value={p.name} onChange={(e) => updateProject(p.id, "name", e.target.value)} placeholder="Resume Forge" />
+              <Field label="Name">
+                <input className={inputClass} value={p.name} onChange={(e) => updateProject(p.id, "name", e.target.value)} placeholder="e.g. Community Food Drive, Sales Award, Process Improvement" />
               </Field>
               <Field label="Link (optional)">
-                <input className={inputClass} value={p.link} onChange={(e) => updateProject(p.id, "link", e.target.value)} placeholder="github.com/you/project" />
+                <input className={inputClass} value={p.link} onChange={(e) => updateProject(p.id, "link", e.target.value)} placeholder="Link to view, if any" />
               </Field>
             </div>
             <Field label="Description">
-              <input className={inputClass} value={p.description} onChange={(e) => updateProject(p.id, "description", e.target.value)} placeholder="What it does, what you used to build it, the result." />
+              <input className={inputClass} value={p.description} onChange={(e) => updateProject(p.id, "description", e.target.value)} placeholder="What you did and the result, in a sentence or two." />
             </Field>
           </div>
         ))}

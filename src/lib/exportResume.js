@@ -73,18 +73,24 @@ export function exportResumePDF(resume) {
   y += 6;
 
   if (resume.summary?.trim()) {
-    heading("Summary");
+    heading("Professional Summary");
     text(resume.summary.trim(), { gap: 13.5 });
+    y += 4;
+  }
+
+  if (resume.skills?.trim()) {
+    heading("Skills");
+    text(resume.skills.trim(), { gap: 13.5 });
     y += 4;
   }
 
   const hasExperience = resume.experience.some((e) => e.role || e.company);
   if (hasExperience) {
-    heading("Experience");
+    heading("Work Experience");
     resume.experience.forEach((exp) => {
       if (!exp.role && !exp.company) return;
-      const dateRange = `${exp.start || ""}${exp.start || exp.end ? " – " : ""}${exp.current ? "Present" : (exp.end || "")}`;
-      text(`${exp.role || "Role"}${exp.company ? " — " + exp.company : ""}`, { style: "bold", size: 11, gap: 14 });
+      const dateRange = `${exp.start || ""}${exp.start || exp.end ? " - " : ""}${exp.current ? "Present" : (exp.end || "")}`;
+      text(`${exp.role || "Role"}${exp.company ? " - " + exp.company : ""}`, { style: "bold", size: 11, gap: 14 });
       const subline = [exp.location, dateRange.trim()].filter(Boolean).join("   ");
       if (subline.trim()) {
         text(subline, { size: 9.5, color: "#555555", gap: 13 });
@@ -96,19 +102,13 @@ export function exportResumePDF(resume) {
     });
   }
 
-  if (resume.skills?.trim()) {
-    heading("Skills");
-    text(resume.skills.trim(), { gap: 13.5 });
-    y += 4;
-  }
-
   const hasEducation = resume.education.some((e) => e.degree || e.school);
   if (hasEducation) {
     heading("Education");
     resume.education.forEach((ed) => {
       if (!ed.degree && !ed.school) return;
-      const dateRange = `${ed.start || ""}${ed.start || ed.end ? " – " : ""}${ed.end || ""}`;
-      text(`${ed.degree || "Degree"}${ed.school ? " — " + ed.school : ""}`, { style: "bold", size: 11, gap: 14 });
+      const dateRange = `${ed.start || ""}${ed.start || ed.end ? " - " : ""}${ed.end || ""}`;
+      text(`${ed.degree || "Degree"}${ed.school ? " - " + ed.school : ""}`, { style: "bold", size: 11, gap: 14 });
       const subline = [ed.location, dateRange.trim()].filter(Boolean).join("   ");
       if (subline.trim()) text(subline, { size: 9.5, color: "#555555", gap: 13 });
       if (ed.detail?.trim()) text(ed.detail.trim(), { gap: 13 });
@@ -121,7 +121,7 @@ export function exportResumePDF(resume) {
     heading("Certifications");
     resume.certifications.forEach((c) => {
       if (!c.name) return;
-      const line = [c.name, c.issuer, c.year].filter(Boolean).join("  —  ");
+      const line = [c.name, c.issuer, c.year].filter(Boolean).join("  -  ");
       text(line, { gap: 13.5 });
     });
     y += 4;
@@ -129,7 +129,7 @@ export function exportResumePDF(resume) {
 
   const hasProjects = resume.projects.some((p) => p.name);
   if (hasProjects) {
-    heading("Projects");
+    heading("Projects & Achievements");
     resume.projects.forEach((p) => {
       if (!p.name) return;
       text(`${p.name}${p.link ? "  (" + p.link + ")" : ""}`, { style: "bold", size: 10.5, gap: 14 });
@@ -154,13 +154,19 @@ export function buildPlainText(resume) {
   lines.push("");
 
   if (resume.summary?.trim()) {
-    lines.push("SUMMARY");
+    lines.push("PROFESSIONAL SUMMARY");
     lines.push(resume.summary.trim());
     lines.push("");
   }
 
+  if (resume.skills?.trim()) {
+    lines.push("SKILLS");
+    lines.push(resume.skills.trim());
+    lines.push("");
+  }
+
   if (resume.experience.some((e) => e.role || e.company)) {
-    lines.push("EXPERIENCE");
+    lines.push("WORK EXPERIENCE");
     resume.experience.forEach((exp) => {
       if (!exp.role && !exp.company) return;
       const dateRange = `${exp.start || ""}${exp.start || exp.end ? " - " : ""}${exp.current ? "Present" : (exp.end || "")}`;
@@ -170,12 +176,6 @@ export function buildPlainText(resume) {
       exp.bullets.filter((b) => b.trim()).forEach((b) => lines.push(`- ${b.trim()}`));
       lines.push("");
     });
-  }
-
-  if (resume.skills?.trim()) {
-    lines.push("SKILLS");
-    lines.push(resume.skills.trim());
-    lines.push("");
   }
 
   if (resume.education.some((e) => e.degree || e.school)) {
@@ -201,7 +201,7 @@ export function buildPlainText(resume) {
   }
 
   if (resume.projects.some((p) => p.name)) {
-    lines.push("PROJECTS");
+    lines.push("PROJECTS & ACHIEVEMENTS");
     resume.projects.forEach((p) => {
       if (!p.name) return;
       lines.push(`${p.name}${p.link ? " (" + p.link + ")" : ""}`);

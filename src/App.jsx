@@ -44,14 +44,24 @@ export default function App() {
         onExportText={() => downloadPlainText(resume)}
       />
 
-      <main className="max-w-[1400px] mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_420px] gap-6 items-start">
-          <div className="bg-white/40 border border-paper-line p-6">
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="mb-6 sm:mb-8 max-w-2xl">
+          <h2 className="font-display text-[26px] sm:text-[32px] font-semibold leading-tight tracking-tight text-ink">
+            Build a resume that gets past the scanner —{" "}
+            <span className="text-pass">for any job, in any field.</span>
+          </h2>
+          <p className="text-[14px] sm:text-[15px] text-ink-soft mt-2.5 leading-relaxed">
+            Fill in the form, watch your resume take shape, and get a live ATS compatibility score with specific fixes — whether you're applying for a warehouse role, a teaching position, a trade, healthcare, retail, or an office job.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_400px] gap-5 lg:gap-6 items-start">
+          <div className="bg-white rounded-xl border border-paper-line shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-5 sm:p-7">
             <ResumeForm resume={resume} setResume={setResume} />
           </div>
 
           <div className="lg:sticky lg:top-24">
-            <p className="text-[11px] font-bold tracking-widest uppercase text-brown mb-2">Live preview</p>
+            <p className="text-[11px] font-bold tracking-widest uppercase text-brown mb-2.5 px-1">Live preview</p>
             <ResumePreview resume={resume} />
           </div>
 
