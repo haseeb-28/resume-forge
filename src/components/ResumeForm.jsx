@@ -1,5 +1,20 @@
 import { emptyExperience, emptyEducation, emptyCertification, emptyProject } from "../lib/defaultResume";
 
+function RemoveIconButton({ onClick, label = "Remove" }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-ink-soft hover:bg-fail-bg hover:text-fail transition-colors"
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
 function Field({ label, children, hint }) {
   return (
     <label className="block mb-3.5">
@@ -215,9 +230,7 @@ export default function ResumeForm({ resume, setResume }) {
                   placeholder="Trained 4 new team members, reducing onboarding time by two weeks"
                 />
                 {exp.bullets.length > 1 && (
-                  <button onClick={() => removeBullet(exp.id, i)} className="text-fail text-[13px] px-2">
-                    ✕
-                  </button>
+                  <RemoveIconButton onClick={() => removeBullet(exp.id, i)} label="Remove bullet" />
                 )}
               </div>
             ))}
@@ -288,9 +301,9 @@ export default function ResumeForm({ resume, setResume }) {
             <Field label="Issuer">
               <input className={inputClass} value={c.issuer} onChange={(e) => updateCert(c.id, "issuer", e.target.value)} placeholder="Issuing organization" />
             </Field>
-            <div className="flex gap-2">
+            <div className="flex gap-1 items-center">
               <input className={inputClass} value={c.year} onChange={(e) => updateCert(c.id, "year", e.target.value)} placeholder="2023" />
-              <button onClick={() => removeCert(c.id)} className="text-fail text-[13px] px-1">✕</button>
+              <RemoveIconButton onClick={() => removeCert(c.id)} label="Remove certification" />
             </div>
           </div>
         ))}

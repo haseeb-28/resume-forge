@@ -1,19 +1,26 @@
 import { jsPDF } from "jspdf";
 
-// Generates a clean, single-column, text-based PDF (no tables/columns/images)
-// which is the safest layout for ATS parsers to read correctly.
+// Generates a polished, single-column, text-based PDF. Layout follows
+// ATS-format research for 2026: system sans-serif font, 0.6-0.75in margins,
+// 18-22pt name / 12-14pt headers / 10-12pt body, one restrained accent color
+// (navy) used only on the name, headers, and divider rules -- all body
+// content stays black on white. No tables, columns, icons, or images.
+const ACCENT = "#1F3864"; // navy -- safe, professional, ATS-neutral
+const INK = "#1A1A1A";
+const INK_SOFT = "#4A4A4A";
+
 export function exportResumePDF(resume) {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
-  const marginX = 54;
-  let y = 56;
+  const marginX = 50;
+  let y = 54;
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxWidth = pageWidth - marginX * 2;
   const pageHeight = doc.internal.pageSize.getHeight();
 
   function ensureSpace(lineHeight) {
-    if (y + lineHeight > pageHeight - 50) {
+    if (y + lineHeight > pageHeight - 46) {
       doc.addPage();
-      y = 56;
+      y = 54;
     }
   }
 
@@ -22,8 +29,8 @@ export function exportResumePDF(resume) {
       size = 10.5,
       font = "helvetica",
       style = "normal",
-      gap = 14,
-      color = "#1A1A1A",
+      gap = 13.5,
+      color = INK,
       indent = 0,
     } = opts;
     doc.setFont(font, style);
@@ -37,82 +44,103 @@ export function exportResumePDF(resume) {
     }
   }
 
-  function divider() {
-    ensureSpace(10);
-    doc.setDrawColor("#999999");
-    doc.setLineWidth(0.5);
+  function divider(color = "#D8D8D8", weight = 0.6) {
+    ensureSpace(8);
+    doc.setDrawColor(color);
+    doc.setLineWidth(weight);
     doc.line(marginX, y, pageWidth - marginX, y);
-    y += 12;
   }
 
   function heading(str) {
-    ensureSpace(20);
-    y += 4;
-    text(str.toUpperCase(), { size: 11, style: "bold", gap: 14, color: "#1A1A1A" });
-    y += 1;
-    divider();
+    ensureSpace(22);
+    y += 6;
+    text(str.toUpperCase(), { size: 11.5, style: "bold", gap: 4, color: ACCENT });
+    y += 7;
+    divider(ACCENT, 1.1);
+    y += 11;
+  }
+
+  function twoCol(left, right, opts = {}) {
+    const { leftStyle = "bold", leftSize = 11.5, rightSize = 9.5, gap = 14 } = opts;
+    ensureSpace(gap);
+    doc.setFont("helvetica", leftStyle);
+    doc.setFontSize(leftSize);
+    doc.setTextColor(INK);
+    doc.text(left, marginX, y);
+    if (right) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(rightSize);
+      doc.setTextColor(INK_SOFT);
+      const rightWidth = doc.getTextWidth(right);
+      doc.text(right, pageWidth - marginX - rightWidth, y);
+    }
+    y += gap;
   }
 
   const { contact } = resume;
 
-  // Name
-  text(contact.fullName || "Your Name", { size: 20, style: "bold", gap: 24 });
+  // Name -- the one large, confident element on the page
+  text(contact.fullName || "Your Name", { size: 23, style: "bold", gap: 26, color: INK });
 
-  // Title
   if (contact.title) {
-    text(contact.title, { size: 11.5, style: "normal", gap: 16, color: "#444444" });
+    text(contact.title.toUpperCase(), { size: 10.5, style: "bold", gap: 15, color: ACCENT });
   }
 
-  // Contact line
   const contactBits = [contact.email, contact.phone, contact.location, contact.linkedin, contact.website]
     .filter(Boolean)
-    .join("   |   ");
+    .join("    ·    ");
   if (contactBits) {
-    text(contactBits, { size: 9.5, gap: 16, color: "#444444" });
+    text(contactBits, { size: 9.5, gap: 14, color: INK_SOFT });
   }
-  y += 6;
+
+  y += 4;
+  divider("#BBBBBB", 0.75);
+  y += 14;
 
   if (resume.summary?.trim()) {
     heading("Professional Summary");
     text(resume.summary.trim(), { gap: 13.5 });
-    y += 4;
+    y += 10;
   }
 
   if (resume.skills?.trim()) {
     heading("Skills");
     text(resume.skills.trim(), { gap: 13.5 });
-    y += 4;
+    y += 10;
   }
 
   const hasExperience = resume.experience.some((e) => e.role || e.company);
   if (hasExperience) {
     heading("Work Experience");
-    resume.experience.forEach((exp) => {
+    resume.experience.forEach((exp, idx) => {
       if (!exp.role && !exp.company) return;
       const dateRange = `${exp.start || ""}${exp.start || exp.end ? " - " : ""}${exp.current ? "Present" : (exp.end || "")}`;
-      text(`${exp.role || "Role"}${exp.company ? " - " + exp.company : ""}`, { style: "bold", size: 11, gap: 14 });
-      const subline = [exp.location, dateRange.trim()].filter(Boolean).join("   ");
-      if (subline.trim()) {
-        text(subline, { size: 9.5, color: "#555555", gap: 13 });
+      twoCol(exp.role || "Role", dateRange.trim());
+      if (exp.company || exp.location) {
+        text([exp.company, exp.location].filter(Boolean).join("   |   "), { size: 10, style: "italic", color: INK_SOFT, gap: 13 });
       }
+      y += 2;
       exp.bullets.filter((b) => b.trim()).forEach((b) => {
-        text(`•  ${b.trim()}`, { gap: 13, indent: 4 });
+        text(`•   ${b.trim()}`, { gap: 13, indent: 4 });
       });
-      y += 6;
+      const isLast = idx === resume.experience.length - 1;
+      y += isLast ? 4 : 12;
     });
   }
 
   const hasEducation = resume.education.some((e) => e.degree || e.school);
   if (hasEducation) {
     heading("Education");
-    resume.education.forEach((ed) => {
+    resume.education.forEach((ed, idx) => {
       if (!ed.degree && !ed.school) return;
       const dateRange = `${ed.start || ""}${ed.start || ed.end ? " - " : ""}${ed.end || ""}`;
-      text(`${ed.degree || "Degree"}${ed.school ? " - " + ed.school : ""}`, { style: "bold", size: 11, gap: 14 });
-      const subline = [ed.location, dateRange.trim()].filter(Boolean).join("   ");
-      if (subline.trim()) text(subline, { size: 9.5, color: "#555555", gap: 13 });
+      twoCol(ed.degree || "Degree", dateRange.trim());
+      if (ed.school || ed.location) {
+        text([ed.school, ed.location].filter(Boolean).join("   |   "), { size: 10, style: "italic", color: INK_SOFT, gap: 13 });
+      }
       if (ed.detail?.trim()) text(ed.detail.trim(), { gap: 13 });
-      y += 4;
+      const isLast = idx === resume.education.length - 1;
+      y += isLast ? 4 : 8;
     });
   }
 
@@ -121,20 +149,22 @@ export function exportResumePDF(resume) {
     heading("Certifications");
     resume.certifications.forEach((c) => {
       if (!c.name) return;
-      const line = [c.name, c.issuer, c.year].filter(Boolean).join("  -  ");
+      const line = [c.name, c.issuer, c.year].filter(Boolean).join("   |   ");
       text(line, { gap: 13.5 });
     });
-    y += 4;
+    y += 10;
   }
 
   const hasProjects = resume.projects.some((p) => p.name);
   if (hasProjects) {
     heading("Projects & Achievements");
-    resume.projects.forEach((p) => {
+    resume.projects.forEach((p, idx) => {
       if (!p.name) return;
-      text(`${p.name}${p.link ? "  (" + p.link + ")" : ""}`, { style: "bold", size: 10.5, gap: 14 });
+      twoCol(p.name, "");
+      if (p.link) text(p.link, { size: 9.5, color: INK_SOFT, gap: 12 });
       if (p.description?.trim()) text(p.description.trim(), { gap: 13 });
-      y += 4;
+      const isLast = idx === resume.projects.length - 1;
+      y += isLast ? 0 : 8;
     });
   }
 
@@ -142,7 +172,7 @@ export function exportResumePDF(resume) {
   doc.save(fileName);
 }
 
-// Plaintext export — the safest possible format for pasting directly into
+// Plaintext export -- the safest possible format for pasting directly into
 // an ATS web form field, with zero formatting to be misread.
 export function buildPlainText(resume) {
   const { contact } = resume;

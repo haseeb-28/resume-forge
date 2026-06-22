@@ -47,11 +47,10 @@ export default function App() {
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <div className="mb-6 sm:mb-8 max-w-2xl">
           <h2 className="font-display text-[26px] sm:text-[32px] font-semibold leading-tight tracking-tight text-ink">
-            Build a resume that gets past the scanner —{" "}
-            <span className="text-pass">for any job, in any field.</span>
+            A resume built to be read — by software and by people.
           </h2>
           <p className="text-[14px] sm:text-[15px] text-ink-soft mt-2.5 leading-relaxed">
-            Fill in the form, watch your resume take shape, and get a live ATS compatibility score with specific fixes — whether you're applying for a warehouse role, a teaching position, a trade, healthcare, retail, or an office job.
+            Fill in your details, see the resume take shape, and get a real-time compatibility score against any job description — for any role, in any industry.
           </p>
         </div>
 
